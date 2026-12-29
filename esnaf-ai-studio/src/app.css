@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@theme {
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --color-bg: #0b111a; --color-panel: #131b27; --color-raised: #1a2433; --color-line: #263346; --color-line2: #35455c;
+  --color-ink: #eef2f8; --color-soft: #b9c4d3; --color-mute: #8d9bb0; --color-brand: #e3a869; --color-brand2: #f0c08a; --color-onbrand: #20140a;
+  --color-ok: #43c59e; --color-warn: #e6b34a; --color-bad: #f0817c; --color-info: #6fb0f5;
+}
+@layer base {
+  html { color-scheme: dark; background: var(--color-bg); } body { margin: 0; color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  button { cursor: pointer; } button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -.015em; } ::placeholder { color: var(--color-mute); opacity: 1; }
+  input[type="checkbox"] { accent-color: var(--color-brand); width: 1.1rem; height: 1.1rem; }
+}
+@layer components {
+  .inp { width: 100%; background: var(--color-bg); border: 1px solid var(--color-line2); border-radius: .5rem; padding: .55rem .75rem; min-height: 2.6rem; color: var(--color-ink); }
+  .inp:focus { outline: 2px solid var(--color-brand); outline-offset: 0; border-color: transparent; }
+  textarea.inp { min-height: 6rem; resize: vertical; } select.inp { padding-right: 2rem; }
+  .tbl { width: 100%; border-collapse: collapse; } .tbl th { text-align: left; font-weight: 500; color: var(--color-mute); font-size: .84rem; padding: .7rem 1rem; white-space: nowrap; } .tbl td { padding: .8rem 1rem; border-top: 1px solid var(--color-line); vertical-align: middle; } .tbl tbody tr:hover { background: #17202e; } .tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
+@keyframes gir { from { opacity: 0; transform: translateY(6px); } } @keyframes yan { from { transform: translateX(2rem); opacity: 0; } }
+.gir { animation: gir .28s ease-out; } .yan { animation: yan .24s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

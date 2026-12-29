@@ -20,7 +20,7 @@ export const site = new Hono();
 site.use('*', async (c, next) => {
   await next();
   c.header('X-Content-Type-Options', 'nosniff'); c.header('Referrer-Policy', 'strict-origin-when-cross-origin'); c.header('X-Frame-Options', 'SAMEORIGIN');
-  if (c.res.headers.get('content-type')?.startsWith('text/html')) { c.header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'; frame-src https://www.google.com; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"); if (!c.res.headers.get('cache-control')) c.header('Cache-Control', 'private, no-store'); }
+  if (c.res.headers.get('content-type')?.startsWith('text/html')) { c.header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: " + new URL(env.url).origin + "; font-src 'self'; connect-src 'self'; frame-src https://www.google.com; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"); if (!c.res.headers.get('cache-control')) c.header('Cache-Control', 'private, no-store'); }
 });
 site.get('/_site/font/:f', async (c) => {
   const f = c.req.param('f'), face = Object.values(FACES).find((x) => [x.file, x.italic].some((n) => n && ['latin', 'latin-ext'].some((s) => `${n.replace('%s', s)}.woff2` === f)));
