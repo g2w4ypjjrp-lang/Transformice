@@ -2,7 +2,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
   const tl = (n) => new Intl.NumberFormat('tr-TR').format(Math.round(n)) + ' TL', calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.classList.add('js');
-  const store = (k, v) => { try { const key = location.pathname.split('/').slice(0, 3).join('/') + ':' + k; if (v === undefined) return JSON.parse(localStorage.getItem(key) || '[]'); localStorage.setItem(key, JSON.stringify(v)); } catch { return []; } };
+  const store = (k, v) => { try { const key = root.dataset.site + ':' + k; if (v === undefined) return JSON.parse(localStorage.getItem(key) || '[]'); localStorage.setItem(key, JSON.stringify(v)); } catch { return []; } };
   // Menü
   const mb = $('.mb'), menu = $('#menu');
   mb?.addEventListener('click', () => { const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.textContent = o ? 'Kapat' : 'Menü'; });
@@ -10,6 +10,22 @@
   // Görünürken beliren bölümler
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('[data-r]').forEach((e) => io.observe(e));
+  // Stüdyo açılışı: Kurumsal'da araç seçimi, Premium'da kaydırmayla ilerleyen sahneler
+  const hd = $('.hd'); addEventListener('scroll', () => hd?.classList.toggle('kay', scrollY > 40), { passive: true });
+  const std = $('[data-studio]');
+  if (std) {
+    const sc = $$('[data-sc]', std), cap = $$('[data-cap]', std), one = (l, k) => l.forEach((e, i) => e.classList.toggle('on', i === k));
+    const bs = $$('.ks button', std); let auto = 0; const go = (k) => { one(sc, k); one(cap, k); bs.forEach((b, i) => b.setAttribute('aria-pressed', i === k)); };
+    bs.forEach((b, i) => b.addEventListener('click', () => { clearInterval(auto); go(i); }));
+    if (bs.length && !calm) { let k = 0; auto = setInterval(() => { if (!document.hidden && scrollY < innerHeight) go(k = (k + 1) % bs.length); }, 6500); std.addEventListener('focusin', () => clearInterval(auto)); std.addEventListener('pointerdown', () => clearInterval(auto)); }
+    if (root.dataset.pack === 'premium' && sc.length) {
+      const intro = $('.in', std), iz = $$('.iz b', std), n = sc.length; let tick = false;
+      const run = () => { tick = false; const t = Math.min(n, Math.max(0, -std.getBoundingClientRect().top / innerHeight)); // 0: açılış, 1..n: araçlar
+        intro.classList.toggle('git', t > 0.35); const act = t < 0.55 ? -1 : Math.min(n - 1, Math.round(t) - 1); one(cap, act); one(iz, act);
+        sc.forEach((e, i) => { const c = t - (i + 1), lo = i ? c : Math.max(0, c), a = Math.abs(lo) < 0.32 ? 1 : Math.max(0, 1 - (Math.abs(lo) - 0.32) / 0.18); e.style.opacity = a; e.style.visibility = a ? 'visible' : 'hidden'; e.style.setProperty('--q', calm ? 0 : (-Math.sign(lo) * Math.max(0, Math.abs(lo) - 0.18) * 1.1).toFixed(3)); e.style.setProperty('--s', Math.min(1, Math.max(0, 0.5 - c * (i ? 1 : 0.7))).toFixed(3)); }); };
+      const ask = () => { if (!tick) { tick = true; requestAnimationFrame(run); } }; addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); run();
+    }
+  }
   // Kaydırmaya bağlı sahne ve kelime kelime açılan metin
   const stage = $('[data-stage]'), words = $$('[data-words]');
   if (!calm && root.dataset.motion !== 'standart') words.forEach((p) => { p.innerHTML = p.textContent.split(' ').map((w) => { const s = document.createElement('span'); s.textContent = w; return s.outerHTML; }).join(' '); });

@@ -4,7 +4,7 @@ import { FACES, FONTS, contrast, inkOn, isDark, mix, readable } from './design.t
 import library from './photos.json' with { type: 'json' };
 import { CAPS, type Item, type Page, type Section, type SiteSpec } from './spec.ts';
 
-type Photo = { file: string; w: number; h: number; credit: string; source: string; pos?: string };
+type Photo = { file: string; w: number; h: number; credit: string; source: string; pos?: string; cut?: boolean; ground?: number; scene?: string; star?: number };
 const PHOTOS = library as unknown as Record<string, Record<string, Photo[]>>;
 export type Ctx = { base: string; origin: string; mode: 'demo' | 'yayin' | 'statik'; assets?: string; notice?: string };
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -46,8 +46,13 @@ class Site {
     if (!p) return `<figure class="${cls} empty" role="img" aria-label="${esc(o.alt)}"><span>${esc(o.alt)}</span><small>Fotoğraf eklenecek</small></figure>`;
     this.credits.set(p.credit, p.source);
     const f = p.file.replace(/\.webp$/, '');
+    // Ayrılmış gerçek fotoğraf: ışığı ve zemini CSS'te kurulan stüdyo sahnesine yerleşir.
+    if (p.cut) return `<figure class="${cls} sahne" style="--sc:${p.scene};--gr:${p.ground}"><div class="arac" style="aspect-ratio:${p.w}/${p.h}"><img src="${this.a(`foto/${f}.webp`)}" srcset="${this.a(`foto/${f}-800.webp`)} 900w, ${this.a(`foto/${f}.webp`)} ${p.w}w" sizes="${o.sizes ?? '(max-width:800px) 90vw, 50vw'}" width="${p.w}" height="${p.h}" alt="${esc(o.alt)}" ${load} decoding="async"><i style="--m:url(${this.a(`foto/${f}-m.webp`)})"></i></div></figure>`;
     return `<figure class="${cls}"><img src="${this.a(`foto/${f}.webp`)}" srcset="${this.a(`foto/${f}-800.webp`)} 800w, ${this.a(`foto/${f}.webp`)} ${p.w}w" sizes="${o.sizes ?? '(max-width:800px) 100vw, 50vw'}" width="${p.w}" height="${p.h}" alt="${esc(o.alt)}" ${load} decoding="async"${p.pos ? ` style="object-position:${p.pos}"` : ''}></figure>`;
   }
+  photoOf(i: Item) { return i.image ? undefined : this.photo(i.art, this.s.items.filter((x) => x.art === i.art).indexOf(i)); }
+  /** Stüdyo sahnesine uygun (arka planı ayrılmış) araçlar, en etkileyici olan önde. */
+  studio() { return this.items.filter((i) => i.status === 'aktif' && this.photoOf(i)?.cut).sort((a, b) => (this.photoOf(b)!.star ?? 0) - (this.photoOf(a)!.star ?? 0)); }
   itemImg(i: Item, cls = '', o: { eager?: boolean; sizes?: string } = {}) { return this.img({ image: i.image, credit: i.credit, kind: i.art, n: this.s.items.filter((x) => x.art === i.art).indexOf(i), alt: i.title, cls, ...o }); }
   heroImg(cls = '', n = 0) { const h = this.s.heroImage; return this.img({ image: h.image, credit: h.credit, kind: PHOTOS[this.s.sector]?.[`hero-${this.pack}`] ? `hero-${this.pack}` : 'hero', n, alt: `${this.s.business.name}`, cls, eager: true, sizes: '100vw' }); }
 
@@ -67,6 +72,15 @@ class Site {
   s_hero() {
     const { copy: k, design: d, business: b } = this.s, cta = `<div class="acts">${this.btn(this.action, this.actionLabel)}<a class="ln" href="${this.u(this.catalogSlug)}">${esc(this.s.labels.catalog)}</a></div>`;
     const h = `<h1>${this.title(k.heroTitle)}</h1>`, p = `<p class="lead">${esc(k.heroText)}</p>`;
+    const cars = d.hero === 'studyo' && !this.s.heroImage.image ? this.studio() : [];
+    if (cars.length) {
+      const n = { baslangic: 1, kurumsal: 4, premium: 4 }[this.pack], off = { baslangic: 0, kurumsal: 2, premium: 1 }[this.pack] % cars.length, l = [...cars.slice(off), ...cars.slice(0, off)].slice(0, n), at = (i: Item, m: number) => i.attrs.slice(0, m);
+      const scenes = l.map((i, x) => `<div class="sc${x ? '' : ' on'}" data-sc>${this.itemImg(i, '', { eager: !x, sizes: '(max-width:800px) 110vw, 70vw' })}</div>`).join('');
+      const cap = (i: Item) => `<h2>${esc(i.title)}</h2><p>${at(i, 3).map((a) => esc(a.v)).join('<i></i>')}</p>`;
+      const extra = this.pack === 'kurumsal' ? `<div class="kun" data-pick-scene><div class="kt">${l.map((i, x) => `<div class="kc${x ? '' : ' on'}" data-cap>${cap(i)}<span class="pr">${this.price(i)}</span> <a class="ln" href="${esc(this.link(i))}">İncele</a></div>`).join('')}</div><div class="ks" role="group" aria-label="Araç seçin">${l.map((i, x) => `<button type="button" aria-pressed="${!x}" style="--sc:${this.photoOf(i)!.scene}">${esc(i.title)}</button>`).join('')}</div></div>`
+        : this.pack === 'premium' ? l.map((i) => `<div class="bol" data-cap><h2>${esc(i.title)}</h2><p>${esc(i.summary)}</p><dl>${at(i, 4).map((a) => `<div><dt>${esc(a.k)}</dt><dd>${esc(a.v)}</dd></div>`).join('')}</dl><div class="acts"><span class="pr">${this.price(i)}</span><a class="ln" href="${esc(this.link(i))}">Aracı incele</a></div></div>`).join('') + `<div class="iz" aria-hidden="true">${l.map(() => '<b></b>').join('')}</div>` : '';
+      return `<section class="hero h-std" data-studio style="--n:${l.length}"><div class="pin">${scenes}<div class="in">${h}${p}${cta}</div>${extra}</div></section>`;
+    }
     switch (d.hero) {
       case 'fullbleed': return `<section class="hero h-full on-img">${this.heroImg()}<div class="in">${h}${p}${cta}</div></section>`;
       case 'card': return `<section class="hero h-card">${this.heroImg()}<div class="in">${h}${p}${cta}</div></section>`;
@@ -115,7 +129,7 @@ ${full ? '' : `<div class="more">${this.btn(this.u(this.catalogSlug), `${this.s.
   }
   menu(list: Item[]) { return `<div class="cat c-menu" data-list>${[...new Set(list.map((i) => i.category))].map((c) => `<div class="mg"><h3>${esc(c)}</h3>${list.filter((i) => i.category === c).map((i) => `<article class="it" ${this.data(i)}><div class="l1"><a href="${esc(this.link(i))}">${esc(i.title)}</a><i></i><span class="pr">${this.price(i)}</span></div><p>${esc(i.summary)}</p></article>`).join('')}</div>`).join('')}</div>`; }
   s_featured() {
-    const i = this.items.find((x) => x.status === 'aktif' && x.attrs.length > 2) ?? this.items[0]; if (!i) return '';
+    const i = this.studio()[0] ?? this.items.find((x) => x.status === 'aktif' && x.attrs.length > 2) ?? this.items[0]; if (!i) return '';
     const alt = this.pack === 'premium' ? this.items.filter((x) => x.status === 'aktif').sort((a, b) => (b.price ?? 0) - (a.price ?? 0))[0] ?? i : i;
     return `<section class="sec feat">${this.itemImg(alt, '', { sizes: '100vw' })}<div class="fb" data-r><h2>${esc(alt.title)}</h2><p>${esc(alt.summary)}</p><dl>${alt.attrs.slice(0, 5).map((a) => `<div><dt>${esc(a.k)}</dt><dd>${esc(a.v)}</dd></div>`).join('')}</dl><div class="ft"><span class="pr">${this.price(alt)}</span>${this.btn(this.link(alt), `${this.s.labels.item} detayları`)}</div></div></section>`;
   }
@@ -134,6 +148,7 @@ ${full ? '' : `<div class="more">${this.btn(this.u(this.catalogSlug), `${this.s.
   s_cta() { const k = this.s.copy, w = this.wa('Merhaba, web sitenizden ulaşıyorum.'); return `<section class="sec ct-${this.s.design.cta} ctab"><h2 data-r>${this.title(k.ctaTitle)}</h2><div data-r><p>${esc(k.ctaText)}</p><div class="acts">${w ? this.btn(w, 'WhatsApp’tan yazın') : ''}<a class="ln" href="${this.action}">${esc(this.actionLabel)}</a></div></div></section>`; }
   hours() { return `<dl class="hr">${[1, 2, 3, 4, 5, 6, 0].map((d) => this.s.hours.find((h) => h.day === d)!).map((h) => `<div data-day="${h.day}"><dt>${DAYS[h.day]}</dt><dd>${h.closed ? 'Kapalı' : h.open === '00:00' && h.close >= '23:59' ? '24 saat' : `${h.open} – ${h.close}`}</dd></div>`).join('')}</dl>${this.s.hoursSample && this.c.mode !== 'yayin' ? '<p class="fine">Çalışma saatleri örnektir.</p>' : ''}`; }
   map() { const b = this.s.business, q = b.lat != null && b.lng != null ? `${b.lat},${b.lng}` : b.address; const src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&hl=tr&z=15&output=embed`;
+    if (this.c.mode === 'statik') return '';
     return q ? `<div class="map"><button type="button" class="btn ghost" data-map="${esc(src)}">Haritayı göster</button><noscript><iframe src="${esc(src)}" title="Google Haritalar"></iframe></noscript></div>` : ''; }
   contactLines() { const b = this.s.business, t = normalizePhone(b.phone); return `<address>${b.address ? `<p>${esc(b.address)}</p>` : ''}${b.phone ? `<p><a href="tel:+${t ?? ''}">${esc(b.phone)}</a></p>` : ''}${b.email ? `<p><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></p>` : ''}<p>${b.mapsUrl || b.address ? `<a class="ln" target="_blank" rel="noopener" href="${esc(/^https:\/\//.test(b.mapsUrl) ? b.mapsUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`)}">Yol tarifi al</a>` : ''}</p></address>`; }
   s_location() { return `<section class="sec lo"><div><h2>${esc(this.s.business.city)} içinde bizi bulun</h2>${this.contactLines()}</div><div>${this.hours()}</div>${this.map()}</section>`; }
@@ -177,7 +192,7 @@ ${full ? '' : `<div class="more">${this.btn(this.u(this.catalogSlug), `${this.s.
     const ld = this.caps.seo === 'gelismis' ? { '@context': 'https://schema.org', '@type': ({ oto_galeri: 'AutoDealer', oto_servis: 'AutoRepair', restoran: 'Restaurant', kafe: 'CafeOrCoffeeShop', berber: 'BarberShop', kuafor: 'HairSalon', guzellik: 'BeautySalon', emlak: 'RealEstateAgent', dis_klinigi: 'Dentist', spor_salonu: 'ExerciseGym', mobilya: 'FurnitureStore', insaat: 'GeneralContractor', otel: 'Hotel', magaza: 'Store' } as Record<string, string>)[this.s.sector] ?? 'LocalBusiness', name: b.name, telephone: b.phone || undefined, address: b.address || undefined, url: this.c.origin + this.c.base, geo: b.lat != null ? { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng } : undefined, openingHoursSpecification: this.s.hoursSample ? undefined : this.s.hours.filter((h) => !h.closed).map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][h.day], opens: h.open, closes: h.close })) } : null;
     const main = body; // görsel kredileri gövde üretilirken toplanır
     const cr = [...this.credits].filter(([c]) => c);
-    return `<!doctype html><html lang="tr" data-pack="${this.pack}" data-motion="${this.caps.motion}" data-nav="${d.nav}" data-dir="${esc(d.direction)}"${isDark(d.palette.bg) ? ' data-dark' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(full)}</title><meta name="description" content="${esc(desc.slice(0, 160))}">${live && !nf ? `<link rel="canonical" href="${esc(url)}">` : '<meta name="robots" content="noindex,nofollow,noarchive">'}${this.caps.seo === 'gelismis' ? `<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(desc.slice(0, 200))}"><meta property="og:url" content="${esc(url)}">` : ''}<meta name="theme-color" content="${d.palette.bg}"><style>${this.theme()}</style><link rel="stylesheet" href="${this.a('site.css')}"><script src="${this.a('site.js')}" defer></script>${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
+    return `<!doctype html><html lang="tr" data-site="${esc(this.c.base || `site-${this.pack}`)}" data-pack="${this.pack}" data-motion="${this.caps.motion}" data-nav="${d.nav}" data-dir="${esc(d.direction)}"${isDark(d.palette.bg) ? ' data-dark' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(full)}</title><meta name="description" content="${esc(desc.slice(0, 160))}">${live && !nf ? `<link rel="canonical" href="${esc(url)}">` : '<meta name="robots" content="noindex,nofollow,noarchive">'}${this.caps.seo === 'gelismis' ? `<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(desc.slice(0, 200))}"><meta property="og:url" content="${esc(url)}">` : ''}<meta name="theme-color" content="${d.palette.bg}"><style>${this.theme()}</style><link rel="stylesheet" href="${this.a('site.css')}"><script src="${this.a('site.js')}" defer></script>${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body class="mo-${d.motif}${slug ? ' inner' : ' home'} hero-${d.hero}"><a class="skip" href="#icerik">İçeriğe geç</a>
 <header class="hd"><a class="lg" href="${this.u()}">${esc(b.name)}</a><button class="mb" type="button" aria-expanded="false" aria-controls="menu">Menü</button><nav id="menu" aria-label="Ana menü">${nav.map((p) => `<a href="${this.u(p.slug)}"${p.slug === slug ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</nav>${w ? `<a class="hc" href="${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</header>
 <main id="icerik">${main}</main>

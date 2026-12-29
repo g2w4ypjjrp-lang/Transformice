@@ -1,1 +1,170 @@
-{}
+{
+ "oto_galeri": {
+  "sedan": [
+   {
+    "file": "oto-corolla.webp",
+    "w": 2000,
+    "h": 894,
+    "credit": "Unsplash 1623869675781",
+    "source": "https://images.unsplash.com/photo-1623869675781-80aa31012a5a",
+    "cut": true,
+    "ground": 0.691,
+    "scene": "#a8541f"
+   },
+   {
+    "file": "oto-genesis.webp",
+    "w": 2000,
+    "h": 1300,
+    "credit": "Pexels 3786091",
+    "source": "https://www.pexels.com/photo/3786091/",
+    "cut": true,
+    "ground": 0.684,
+    "scene": "#a11f2c",
+    "star": 3
+   },
+   {
+    "file": "oto-tesla.webp",
+    "w": 2000,
+    "h": 1158,
+    "credit": "Unsplash 1560958089",
+    "source": "https://images.unsplash.com/photo-1560958089-b8a1929cea89",
+    "cut": true,
+    "ground": 0.686,
+    "scene": "#4a55a6"
+   }
+  ],
+  "hatchback": [
+   {
+    "file": "oto-aclass.webp",
+    "w": 2000,
+    "h": 1221,
+    "credit": "Pexels 810357",
+    "source": "https://www.pexels.com/photo/810357/",
+    "cut": true,
+    "ground": 0.685,
+    "scene": "#1d4f9e",
+    "star": 2
+   }
+  ],
+  "suv": [
+   {
+    "file": "oto-rav4.webp",
+    "w": 2000,
+    "h": 1500,
+    "credit": "Pexels 2036544",
+    "source": "https://www.pexels.com/photo/2036544/",
+    "cut": true,
+    "ground": 0.681,
+    "scene": "#1f6f68"
+   },
+   {
+    "file": "oto-juke.webp",
+    "w": 2000,
+    "h": 1324,
+    "credit": "Unsplash 1609521263047",
+    "source": "https://images.unsplash.com/photo-1609521263047-f8f205293f24",
+    "cut": true,
+    "ground": 0.684,
+    "scene": "#c65a1c",
+    "star": 4
+   }
+  ],
+  "van": [
+   {
+    "file": "oto-kangoo.webp",
+    "w": 2000,
+    "h": 1179,
+    "credit": "Pexels 4391470",
+    "source": "https://www.pexels.com/photo/4391470/",
+    "cut": true,
+    "ground": 0.685,
+    "scene": "#4d6b86"
+   }
+  ],
+  "pickup": [
+   {
+    "file": "oto-tacoma.webp",
+    "w": 2000,
+    "h": 1624,
+    "credit": "Pexels 1149137",
+    "source": "https://www.pexels.com/photo/1149137/",
+    "cut": true,
+    "ground": 0.68,
+    "scene": "#a9752a",
+    "star": 1
+   }
+  ],
+  "gosterge": [
+   {
+    "file": "oto-gosterge.webp",
+    "w": 1800,
+    "h": 1300,
+    "credit": "Pexels 1009871",
+    "source": "https://www.pexels.com/photo/1009871/"
+   }
+  ],
+  "sedan-far": [
+   {
+    "file": "oto-far.webp",
+    "w": 1800,
+    "h": 1300,
+    "credit": "Pexels 305070",
+    "source": "https://www.pexels.com/photo/305070/"
+   }
+  ],
+  "suv-jant": [
+   {
+    "file": "oto-jant.webp",
+    "w": 1800,
+    "h": 1300,
+    "credit": "Unsplash 1550355291",
+    "source": "https://images.unsplash.com/photo-1550355291-bbee04a92027"
+   }
+  ],
+  "direksiyon": [
+   {
+    "file": "oto-koltuk.webp",
+    "w": 1800,
+    "h": 1300,
+    "credit": "Pexels 1104768",
+    "source": "https://www.pexels.com/photo/1104768/"
+   }
+  ],
+  "anahtar": [
+   {
+    "file": "oto-anahtar.webp",
+    "w": 1800,
+    "h": 1300,
+    "credit": "Pexels 97079",
+    "source": "https://www.pexels.com/photo/97079/"
+   }
+  ],
+  "hakkimizda": [
+   {
+    "file": "oto-salon.webp",
+    "w": 1800,
+    "h": 1300,
+    "credit": "Pexels 3849554",
+    "source": "https://www.pexels.com/photo/3849554/"
+   }
+  ],
+  "hero": [
+   {
+    "file": "oto-salon.webp",
+    "w": 1800,
+    "h": 1300,
+    "credit": "Pexels 3849554",
+    "source": "https://www.pexels.com/photo/3849554/"
+   }
+  ],
+  "gorusme": [
+   {
+    "file": "oto-gorusme.webp",
+    "w": 1800,
+    "h": 1300,
+    "credit": "Pexels 7144182",
+    "source": "https://www.pexels.com/photo/7144182/"
+   }
+  ]
+ }
+}

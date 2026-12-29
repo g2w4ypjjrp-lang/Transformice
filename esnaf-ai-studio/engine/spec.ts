@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { PACKAGE_KEYS, SECTOR_KEYS, type PackageKey } from '../shared/domain.ts';
 
-export const HEROES = ['split', 'fullbleed', 'card', 'editorial', 'poster', 'mosaic', 'index', 'arch', 'stage', 'kinetic', 'finder'] as const;
+export const HEROES = ['studyo', 'split', 'fullbleed', 'card', 'editorial', 'poster', 'mosaic', 'index', 'arch', 'stage', 'kinetic', 'finder'] as const;
 export const NAVS = ['bar', 'center', 'pill', 'side'] as const;
 export const CATALOGS = ['cards', 'overlay', 'spec', 'menu', 'rows', 'rail', 'bento', 'accordion'] as const;
 export const ABOUTS = ['image', 'columns', 'quote', 'offset'] as const;
@@ -67,11 +67,11 @@ export const CAPS: Record<PackageKey, {
   galleries: readonly (typeof GALLERIES)[number][]; navs: readonly (typeof NAVS)[number][]; ctas: readonly (typeof CTAS)[number][]; abouts: readonly (typeof ABOUTS)[number][]; services: readonly (typeof SERVICES)[number][];
 }> = {
   baslangic: { maxPages: 5, maxItems: 12, filters: false, details: false, panel: false, quote: false, booking: false, tools: false, motion: 'standart', seo: 'temel',
-    heroes: ['split', 'fullbleed', 'card'], catalogs: ['cards', 'menu', 'rows'], galleries: ['grid'], navs: ['bar'], ctas: ['band'], abouts: ['image', 'columns'], services: ['cards', 'columns'] },
+    heroes: ['split', 'fullbleed', 'card', 'studyo'], catalogs: ['cards', 'menu', 'rows'], galleries: ['grid'], navs: ['bar'], ctas: ['band'], abouts: ['image', 'columns'], services: ['cards', 'columns'] },
   kurumsal: { maxPages: 10, maxItems: 30, filters: true, details: true, panel: true, quote: true, booking: false, tools: false, motion: 'gelismis', seo: 'gelismis',
-    heroes: ['editorial', 'poster', 'mosaic', 'index', 'split', 'fullbleed'], catalogs: ['cards', 'overlay', 'spec', 'menu', 'rows', 'rail'], galleries: ['masonry', 'grid', 'bento'], navs: ['bar', 'center'], ctas: ['band', 'split'], abouts: ABOUTS, services: ['cards', 'rows', 'columns'] },
+    heroes: ['editorial', 'poster', 'mosaic', 'index', 'split', 'fullbleed', 'studyo'], catalogs: ['cards', 'overlay', 'spec', 'menu', 'rows', 'rail'], galleries: ['masonry', 'grid', 'bento'], navs: ['bar', 'center'], ctas: ['band', 'split'], abouts: ABOUTS, services: ['cards', 'rows', 'columns'] },
   premium: { maxPages: 14, maxItems: 60, filters: true, details: true, panel: true, quote: true, booking: true, tools: true, motion: 'sinematik', seo: 'gelismis',
-    heroes: ['arch', 'stage', 'kinetic', 'finder', 'editorial', 'poster', 'index'], catalogs: CATALOGS, galleries: GALLERIES, navs: NAVS, ctas: ['split', 'big'], abouts: ABOUTS, services: SERVICES },
+    heroes: ['arch', 'studyo', 'stage', 'kinetic', 'finder', 'editorial', 'poster', 'index'], catalogs: CATALOGS, galleries: GALLERIES, navs: NAVS, ctas: ['split', 'big'], abouts: ABOUTS, services: SERVICES },
 };
 
 const SECTION_CAP: Partial<Record<SectionType, 'quote' | 'booking' | 'tools'>> = { quote: 'quote', booking: 'booking', tools: 'tools' };
