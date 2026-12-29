@@ -1,0 +1,18 @@
+# Render → New → Blueprint. Gizli değerler panelden girilir, dosyaya yazılmaz.
+services:
+  - type: web
+    name: esnaf-ai-studio
+    runtime: node
+    plan: free # Uyku moduna girer; müşteriye gönderdiğiniz demolar hızlı açılsın diye ücretli plana geçmeniz önerilir.
+    rootDir: esnaf-ai-studio
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /saglik
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: SUPABASE_URL, sync: false }
+      - { key: SUPABASE_PUBLISHABLE_KEY, sync: false }
+      - { key: SUPABASE_SECRET_KEY, sync: false }
+      - { key: APP_ENCRYPTION_KEY, generateValue: true }
+      - { key: SETUP_CODE, generateValue: true }
+      - { key: PUBLIC_URL, sync: false } # Örnek: https://esnaf-ai-studio.onrender.com
