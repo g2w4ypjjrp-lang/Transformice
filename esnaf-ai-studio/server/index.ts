@@ -1,0 +1,11 @@
+import { serve } from '@hono/node-server';
+import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { env } from './env.ts';
+import { site } from './site.ts';
+const app = new Hono();
+app.get('/saglik', (c) => c.json({ durum: 'calisiyor' }));
+app.use('*', bodyLimit({ maxSize: 256 * 1024 }));
+app.route('/', site);
+app.onError((e, c) => { console.error(e); return c.text('Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.', 500); });
+serve({ fetch: app.fetch, port: env.port }, (i) => console.log(`Esnaf AI Studio: http://127.0.0.1:${i.port}`));

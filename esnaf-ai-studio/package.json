@@ -14,7 +14,8 @@
     "build": "tsc --noEmit && vite build",
     "start": "tsx --env-file-if-exists=.env server/index.ts",
     "test": "vitest run tests/unit",
-    "test:integration": "vitest run tests/integration",
+    "test:integration": "node --env-file=.env.local-supabase node_modules/vitest/vitest.mjs run tests/integration",
+    "seed:sample": "tsx --env-file-if-exists=.env scripts/seed-sample.ts",
     "supabase:local": "bash scripts/local-supabase.sh"
   },
   "dependencies": {
