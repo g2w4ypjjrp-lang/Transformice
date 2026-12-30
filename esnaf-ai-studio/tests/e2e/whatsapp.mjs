@@ -1,7 +1,7 @@
 // Resmî WhatsApp API akışı: izin kuralı, onaylı şablonla gönderim, imzalı webhook, müşteri cevabı ve RET. panel.mjs'den sonra çalışır.
 import assert from 'node:assert/strict'; import { createHmac } from 'node:crypto'; import { createClient } from '@supabase/supabase-js';
 const B = process.env.TEST_URL ?? 'http://127.0.0.1:8790'; if (!/127\.0\.0\.1|localhost/.test(process.env.SUPABASE_URL ?? '')) throw new Error('Yalnızca yerel Supabase ile çalışır.');
-const u = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } }), { data } = await u.auth.signInWithPassword({ email: 'sahip@yerel.test', password: 'uzun-deneme-parolasi' });
+const u = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } }), { data } = await u.auth.signInWithPassword({ email: 'sahip@yerel.test', password: 'yepyeni-parola-1' });
 const api = async (p, body, method = 'POST') => { const r = await fetch(B + '/api' + p, { method, headers: { authorization: `Bearer ${data.session.access_token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { s: r.status, j: await r.json() }; };
 let r = await api('/integrations/whatsapp', { secret: 'token-1', app_secret: 'uygulama-sirri', config: { phone_number_id: '555000111222', template_name: 'demo_tanitim', template_lang: 'tr' } }, 'PUT'); assert.equal(r.s, 200, JSON.stringify(r.j));
 const { data: b } = await u.from('businesses').select('id').eq('name', 'Sınama Galeri').single(), msg = async () => (await u.from('whatsapp_messages').insert({ business_id: b.id, body: 'Merhaba, demo: https://ornek.test/d/x\n\nRET yazmanız yeterlidir.' }).select('id').single()).data.id;

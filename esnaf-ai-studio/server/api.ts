@@ -39,6 +39,18 @@ api.post('/setup', async (c) => {
   return c.json({ tamam: true });
 });
 
+// Parola yenileme: sunucu sahibinin bildiği kurulum koduyla. Kayıtlara dokunmaz, yalnızca parolayı değiştirir.
+api.post('/parola-yenile', async (c) => {
+  if (limited(`setup:${ip(c)}`, 8, 9e5) || limited('setup', 40, 9e5)) throw new Problem('Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.', 429);
+  const f = await body(c, z.object({ kod: z.string(), parola: z.string().min(10).max(72) }));
+  if (!env.setupCode || !same(f.kod.trim(), env.setupCode)) throw new Problem('Kurulum kodu hatalı.', 403);
+  const { data: owner } = await db.from('profiles').select('id').limit(1).maybeSingle();
+  if (!owner) throw new Problem('Henüz hesap yok. Önce hesabınızı oluşturun.', 409);
+  const { data, error } = await db.auth.admin.updateUserById(owner.id, { password: f.parola });
+  if (error || !data.user?.email) { console.error(error?.message); throw new Problem('Parola değiştirilemedi. Biraz sonra tekrar deneyin.', 422); }
+  return c.json({ eposta: data.user.email });
+});
+
 api.use('*', async (c, next) => {
   const t = c.req.header('authorization')?.replace(/^Bearer /, ''); if (!t) throw new Problem('Oturum açmanız gerekiyor.', 401, 'oturum');
   const { data, error } = await db.auth.getUser(t); if (error || !data.user) throw new Problem('Oturumunuzun süresi doldu. Yeniden giriş yapın.', 401, 'oturum');
