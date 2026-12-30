@@ -80,11 +80,12 @@ export async function research(a: Ai, b: BizRow, check: Check | null): Promise<{
 const Text2 = z.object({ baslik: z.string(), metin: z.string() });
 const cut = (s: string, n: number) => (s.trim().length <= n ? s.trim() : s.trim().slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
 const hex = (s: string, d: string) => (/^#[0-9a-f]{6}$/i.test(s) ? s : d);
-export const hasStudio = (s: Sector) => Object.values((photos as unknown as Record<string, Record<string, { cut?: boolean }[]>>)[s] ?? {}).flat().some((p) => p.cut);
+/** "katman" açılışı yalnızca arka planı ayrılmış kapak fotoğrafı olan şablonlarda çalışır. */
+export const hasLayer = (s: Sector, p: PackageKey) => !!(photos as unknown as Record<string, Record<string, { cut?: boolean }[]>>)[s]?.[`hero-${p}`]?.[0]?.cut;
 
 export async function designSite(a: Ai, b: BizRow, sector: Sector, pack: PackageKey, o: { base: SiteSpec; direction?: Direction; lockDesign: boolean; report?: Report | null; notes?: string; previous?: SiteSpec | null }): Promise<SiteSpec> {
   const caps = CAPS[pack], dir = o.direction ?? directionFor(sector, pack), base = o.base, one = <T extends string>(l: readonly T[]) => z.enum(l as [T, ...T[]]);
-  const heroes = caps.heroes.filter((h) => h !== 'studyo' || hasStudio(sector));
+  const heroes = caps.heroes.filter((h) => h !== 'katman' || hasLayer(sector, pack));
   const Out = z.object({
     tasarim: z.object({ ad: z.string(), gerekce: z.string(), zemin: z.string(), murekkep: z.string(), vurgu: z.string(), ikinci: z.string(), derin: z.string(), yazi: one(FONT_IDS), kose: z.number().int(), acilis: one(heroes), menu: one(caps.navs), liste: one(caps.catalogs), hizmetler: one(caps.services), hakkinda: one(caps.abouts), galeri: one(caps.galleries), cagri: one(caps.ctas), doku: one(MOTIFS) }),
     ust_yazi: z.string(), acilis_basligi: z.string(), acilis_metni: z.string(), manifesto: z.string(), hakkinda_basligi: z.string(), hakkinda_metni: z.string(), liste_basligi: z.string(), liste_metni: z.string(), hizmet_basligi: z.string(), adim_basligi: z.string(), cagri_basligi: z.string(), cagri_metni: z.string(), arama_aciklamasi: z.string(),
@@ -94,7 +95,8 @@ export async function designSite(a: Ai, b: BizRow, sector: Sector, pack: Package
 
 Görsel kurallar:
 - Renkler #rrggbb biçiminde. Sektörün en alışılmış renk klişesine kaçma; zemin, mürekkep ve vurgu birbirinden net ayrılsın. "derin" koyu bölümlerin zemini.
-- "studyo" açılışı gerçek ürün fotoğrafını karanlık stüdyo ışığında gösterir; listede varsa en güçlü seçenektir ve koyu zemin ister.
+- Görünüm sinematik ve gerçekçi olsun: koyu ve renkli bir zemin (siyaha yakın ama sektöre özgü bir ton), tek güçlü ışık, az yazı. Bej, krem ve bembeyaz zeminlerden kaçın.
+- "studyo" gerçek ürünleri sahne ışığında sırayla gösterir. "katman" dev başlığı ürünün arkasına yerleştirir; listede varsa çok güçlü bir seçenektir.
 - Köşe yarıçapı 0 ile 40 arasında. Yazı karakterleri: ${Object.entries(FONTS).map(([k, f]) => `${k} (${f.label})`).join(', ')}.
 - Çıkış noktası: "${dir.name}", ${dir.about_tr}. ${o.lockDesign ? 'Kullanıcı bu tasarımı seçti: aşağıdaki tasarım değerlerini aynen koru.' : 'Bunu geliştir veya daha iyi bir yön bul.'} Değerler: ${JSON.stringify(base.design)}
 ${o.previous ? `- Önceki tasarımdan belirgin biçimde farklı olsun: ${JSON.stringify(o.previous.design)}` : ''}

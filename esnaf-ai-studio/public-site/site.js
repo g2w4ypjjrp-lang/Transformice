@@ -11,7 +11,7 @@
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('[data-r]').forEach((e) => io.observe(e));
   // Stüdyo açılışı: Kurumsal'da araç seçimi, Premium'da kaydırmayla ilerleyen sahneler
-  const hd = $('.hd'); addEventListener('scroll', () => hd?.classList.toggle('kay', scrollY > 40), { passive: true });
+  const hd = $('.hd'); addEventListener('scroll', () => { hd?.classList.toggle('kay', scrollY > 40); $('.wa')?.classList.toggle('gor', scrollY > innerHeight * 0.6); }, { passive: true });
   const std = $('[data-studio]');
   if (std) {
     const sc = $$('[data-sc]', std), cap = $$('[data-cap]', std), one = (l, k) => l.forEach((e, i) => e.classList.toggle('on', i === k));

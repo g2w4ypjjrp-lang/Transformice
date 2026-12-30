@@ -7,7 +7,7 @@ import { Design, enforcePackage, parseSpec, type SiteSpec } from '../engine/spec
 import { PACKAGE_KEYS, scoreBusiness, sectorOf, SECTORS, SECTOR_KEYS, slugify, type PackageKey, type Sector } from '../shared/domain.ts';
 import { followUps, packageAdvice, prioritise, sectorOpportunity, withoutSite, type Biz, type Opp } from '../shared/insights.ts';
 import { istanbulNow } from '../engine/booking.ts';
-import { ask, carry, designSite, explain, hasStudio, research, testKey, type Ai, type Report } from './ai.ts';
+import { ask, carry, designSite, explain, hasLayer, research, testKey, type Ai, type Report } from './ai.ts';
 import { db, env, limited, previewToken, Problem, same } from './env.ts';
 import { load, mark, need, PROVIDERS, save, type Provider } from './integrations.ts';
 import { fillPhotos, searchPhotos } from './pexels.ts';
@@ -96,7 +96,7 @@ async function pick(c: Context<V>, sector: Sector, pack: PackageKey, id?: string
   const d = DIRECTIONS.find((x) => x.direction === id); if (!d) throw new Problem('Şablon bulunamadı.', 404);
   return { dir: { ...d, recipe: d.sector === sector && d.tier === pack ? d.recipe : directionFor(sector, pack).recipe }, locked: true };
 }
-const clean = (s: SiteSpec, sector: Sector): SiteSpec => (s.design.hero === 'studyo' && !hasStudio(sector) && !s.items.some((i) => i.image) ? enforcePackage({ ...s, design: { ...s.design, hero: s.pack === 'baslangic' ? 'fullbleed' : 'editorial' } }) : s);
+const clean = (s: SiteSpec, sector: Sector): SiteSpec => (s.design.hero === 'katman' && !hasLayer(sector, s.pack) ? enforcePackage({ ...s, design: { ...s.design, hero: 'studyo' } }) : s);
 const Make = z.object({ businessId: z.uuid(), pack: z.enum(PACKAGE_KEYS), template: z.string().max(80).optional(), notes: z.string().trim().max(1500).default(''), ai: z.boolean().default(true) });
 function produce(c: Context<V>, demo: { id: string; version: number }, b: Record<string, unknown> & BusinessInput & { id: string; sector: string; website_status: string }, f: z.infer<typeof Make>, ai: Ai | null, maxPages: number, old: SiteSpec | null) {
   const sector = sectorOf(b.sector), uid = c.var.uid;
